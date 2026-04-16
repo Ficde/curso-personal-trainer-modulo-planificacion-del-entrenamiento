@@ -1,0 +1,1268 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Espacio de Repaso - MOD Planificacion del entrenamiento</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --ficde-azul-dark: #134252;
+            --ficde-azul-light: #2c5c6e;
+            --ficde-naranja: #e68161;
+            --ficde-naranja-hover: #ff9f85;
+            --tarjeta-bg: #f0f4f5;
+            --input-bg: #e2e8eb;
+            --texto-principal: #0f2d38;
+            --texto-secundario: #4a636e;
+            --verde-exito: #2e7d32;
+            --verde-bg: #c8e6c9;
+            --rojo-error: #c62828;
+            --naranja-bg: #ffe0b2;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, var(--ficde-azul-dark) 0%, #0a252e 100%);
+            min-height: 100vh;
+            color: var(--texto-principal);
+            padding: 20px;
+            background-attachment: fixed;
+        }
+
+        .container { max-width: 1200px; margin: 0 auto; }
+
+        header {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            padding: 15px 30px;
+            border-radius: 16px;
+            margin-bottom: 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .logo-img { height: 50px; width: auto; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3)); }
+
+        .module-tag {
+            background: var(--ficde-naranja);
+            color: white;
+            padding: 8px 20px;
+            border-radius: 30px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+
+        .welcome-card {
+            background: var(--tarjeta-bg);
+            border-radius: 20px;
+            padding: 40px;
+            text-align: center;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.3);
+            border-bottom: 6px solid var(--ficde-naranja);
+            margin-bottom: 30px;
+        }
+
+        .welcome-title {
+            color: var(--ficde-azul-dark);
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+            font-weight: 800;
+        }
+
+        .fede-avatar-large {
+            width: 140px; height: 140px;
+            margin: 0 auto 20px;
+            border-radius: 50%;
+            background: var(--ficde-naranja);
+            padding: 5px;
+            box-shadow: 0 10px 25px rgba(230, 129, 97, 0.5);
+            cursor: pointer;
+            transition: transform 0.3s;
+            overflow: hidden;
+        }
+
+        .fede-avatar-large:hover { transform: scale(1.1); }
+
+        .fede-avatar-large img {
+            width: 100%; height: 100%;
+            object-fit: cover;
+            border-radius: 50%;
+            border: 4px solid white;
+        }
+
+        .blocks-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 20px;
+            justify-content: center;
+        }
+
+        .block-card {
+            background: var(--tarjeta-bg);
+            padding: 30px;
+            border-radius: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            border: 2px solid transparent;
+            max-width: 400px;
+            margin: 0 auto;
+        }
+
+        .block-card:hover {
+            transform: translateY(-8px);
+            border-color: var(--ficde-naranja);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        .block-icon {
+            font-size: 3rem; margin-bottom: 15px;
+            background: rgba(19, 66, 82, 0.1);
+            width: 70px; height: 70px;
+            display: flex; align-items: center; justify-content: center;
+            border-radius: 50%; color: var(--ficde-azul-dark);
+        }
+
+        .block-title { color: var(--ficde-azul-dark); font-size: 1.3rem; font-weight: 700; margin-bottom: 10px; }
+
+        .block-desc { 
+            color: var(--texto-secundario); 
+            font-size: 0.9rem; 
+            line-height: 1.5; 
+            word-wrap: break-word;
+            word-break: break-word;
+            overflow-wrap: break-word;
+        }
+
+        .activity-screen {
+            display: none;
+            grid-template-columns: 280px 1fr;
+            gap: 25px;
+            align-items: start;
+        }
+
+        .activity-screen.active { display: grid; }
+
+        .tutor-sidebar {
+            background: var(--ficde-azul-light);
+            padding: 30px;
+            border-radius: 16px;
+            text-align: center;
+            color: white;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+            position: sticky; top: 20px;
+        }
+
+        .tutor-bubble {
+            background: rgba(255,255,255,0.95);
+            padding: 20px;
+            border-radius: 12px;
+            font-size: 0.95rem;
+            color: var(--ficde-azul-dark);
+            margin-top: 20px;
+            position: relative;
+            text-align: left;
+            word-wrap: break-word;
+            word-break: break-word;
+            overflow-wrap: break-word;
+        }
+
+        .tutor-bubble::after {
+            content: '';
+            position: absolute;
+            top: -10px;
+            left: 50%;
+            border-width: 0 10px 10px;
+            border-style: solid;
+            border-color: transparent transparent rgba(255,255,255,0.95);
+            transform: translateX(-50%);
+        }
+
+        .activity-content {
+            background: var(--tarjeta-bg);
+            padding: 40px;
+            border-radius: 16px;
+            min-height: 500px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .act-badge {
+            background: var(--ficde-naranja);
+            color: white;
+            padding: 5px 15px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .act-title { font-size: 1.8rem; color: var(--ficde-azul-dark); margin: 15px 0; font-weight: 800; }
+
+        .act-instruction { 
+            font-size: 1.1rem; 
+            color: var(--texto-secundario); 
+            margin-bottom: 30px; 
+            word-wrap: break-word;
+            word-break: break-word;
+        }
+
+        .student-input {
+            width: 100%;
+            height: 150px;
+            padding: 20px;
+            background: var(--input-bg);
+            border: 2px solid transparent;
+            border-radius: 12px;
+            font-family: 'Poppins', sans-serif;
+            font-size: 1rem;
+            color: var(--ficde-azul-dark);
+            transition: all 0.3s;
+        }
+
+        .student-input:focus { background: white; border-color: var(--ficde-naranja); outline: none; }
+
+        .fill-input {
+            border: none;
+            border-bottom: 2px solid var(--ficde-naranja);
+            background: transparent;
+            font-weight: 700;
+            color: var(--ficde-azul-dark);
+            text-align: center;
+            width: 150px;
+            font-size: 1.1rem;
+        }
+
+        .btn-action {
+            width: 100%;
+            padding: 18px;
+            margin-top: 30px;
+            border: none;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 1.1rem;
+            cursor: pointer;
+            background: linear-gradient(90deg, var(--ficde-naranja), #ff9f85);
+            color: white;
+            box-shadow: 0 6px 20px rgba(230, 129, 97, 0.4);
+            transition: transform 0.2s;
+        }
+
+        .btn-action:hover { transform: translateY(-3px); }
+
+        .btn-back {
+            background: transparent;
+            color: var(--texto-secundario);
+            box-shadow: none;
+            border: 2px solid #ccc;
+            margin-top: 15px;
+        }
+
+        .btn-back:hover { background: #e0e0e0; color: var(--ficde-azul-dark); }
+
+        .traffic-row, .checklist-item {
+            background: white;
+            margin-bottom: 12px;
+            padding: 15px 20px;
+            border-radius: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            border: 1px solid transparent;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .traffic-row:hover, .checklist-item:hover { border-color: var(--ficde-naranja); transform: translateX(5px); }
+
+        .traffic-btn {
+            width: 35px; height: 35px;
+            border-radius: 50%; border: 2px solid #ddd;
+            cursor: pointer;
+            opacity: 0.3;
+        }
+
+        .traffic-btn.active { opacity: 1; transform: scale(1.2); border-color: var(--ficde-azul-dark); }
+
+        .bg-green { background: #4CAF50; }
+
+        .bg-yellow { background: #FFC107; }
+
+        .bg-red { background: #f44336; }
+
+        .check-box {
+            width: 24px; height: 24px;
+            border: 2px solid #ccc;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 15px;
+        }
+
+        .checklist-item.selected { border-color: var(--ficde-naranja); background: #fff5f0; }
+
+        .checklist-item.selected .check-box { background: var(--ficde-naranja); border-color: var(--ficde-naranja); color: white; }
+
+        .feedback-area {
+            margin-top: 30px;
+            padding: 25px;
+            border-radius: 12px;
+            display: none;
+            animation: slideUp 0.4s;
+        }
+
+        .feedback-success { background: var(--verde-bg); color: #1b5e20; border-left: 6px solid var(--verde-exito); }
+
+        .feedback-retry { background: var(--naranja-bg); color: #bf360c; border-left: 6px solid #ef6c00; }
+
+        .feedback-fail { background: #cfd8dc; color: #37474f; border-left: 6px solid #455a64; }
+
+        #musicToggle {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: var(--ficde-naranja);
+            color: white;
+            border: none;
+            cursor: pointer;
+            z-index: 100;
+            font-size: 1.5rem;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.4);
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @media (max-width: 768px) {
+            .activity-screen { grid-template-columns: 1fr; }
+            .tutor-sidebar { display: flex; align-items: center; gap: 20px; }
+            .fede-avatar-large { width: 80px; height: 80px; }
+            .tutor-bubble::after { display: none; }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- AUDIOS MP3 -->
+    <audio id="bgMusic" loop preload="auto">
+        <source src="chill-study-desk-focus-concentration-lofi-451180.mp3" type="audio/mpeg">
+    </audio>
+
+    <audio id="saludoInicial" preload="auto" src="saludoinicial.mp3"></audio>
+    <audio id="mensaje1Ejercicios" preload="auto" src="mensaje1ejercicios.mp3"></audio>
+    <audio id="mensaje2Ejercicios" preload="auto" src="mensaje2ejercicios.mp3"></audio>
+    <audio id="mensaje3Ejercicios" preload="auto" src="mensaje3ejercicios.mp3"></audio>
+    <audio id="mensaje4Ejercicios" preload="auto" src="mensaje4ejercicios.mp3"></audio>
+    <audio id="respuestaCorrecta" preload="auto" src="respuestacorrecta.mp3"></audio>
+    <audio id="primerError" preload="auto" src="primererror.mp3"></audio>
+    <audio id="segundoError" preload="auto" src="segundoerror.mp3"></audio>
+    <audio id="loLograste" preload="auto" src="lolograste.mp3"></audio>
+
+    <audio id="hoverSound" preload="auto" src="https://assets.mixkit.co/active_storage/sfx/2571/2571-preview.m4a"></audio>
+    <audio id="clickSound" preload="auto" src="https://assets.mixkit.co/active_storage/sfx/2568/2568-preview.m4a"></audio>
+    <audio id="successSound" preload="auto" src="https://assets.mixkit.co/active_storage/sfx/1435/1435-preview.m4a"></audio>
+
+    <button id="musicToggle" onclick="toggleMusic()">🔇</button>
+
+    <div class="container">
+        <header>
+            <div class="logo-container">
+                <img src="logo.png" alt="FICDE" class="logo-img" onerror="this.style.display='none'; document.getElementById('altLogo').style.display='block'">
+                <h2 id="altLogo" style="display:none; color:white; font-weight:800;">FICDE</h2>
+            </div>
+            <div class="module-tag">Módulo: Planificacion del entrenamiento</div>
+        </header>
+
+        <div id="selectionScreen">
+            <div class="welcome-card">
+                <div class="fede-avatar-large" onclick="playAudio('saludoInicial')">
+                    <img src="personaje.gif" alt="Fede">
+                </div>
+                <h1 class="welcome-title">Espacio de Repaso Interactivo</h1>
+                <p style="color: var(--texto-secundario); font-size: 1.1rem;">Donde el conocimiento se convierte en acción</p>
+            </div>
+
+            <div class="blocks-grid">
+                <div class="block-card" onclick="startModule('sintesis')">
+                    <div class="block-icon">🧠</div>
+                    <div class="block-title">Síntesis</div>
+                    <div class="block-desc">Planificación del entrenamiento, objetivos, variables de carga, organización del proceso.</div>
+                </div>
+
+                <div class="block-card" onclick="startModule('analisis')">
+                    <div class="block-icon">🔍</div>
+                    <div class="block-title">Análisis Crítico</div>
+                    <div class="block-desc">Planificación del entrenamiento, control de la carga, objetivos, adaptación, errores en la organización.</div>
+                </div>
+
+                <div class="block-card" onclick="startModule('escenarios')">
+                    <div class="block-icon">🎬</div>
+                    <div class="block-title">Escenarios</div>
+                    <div class="block-desc">Aplicación de la planificación, control de carga, errores frecuentes, adaptación al entrenamiento.</div>
+                </div>
+
+                <div class="block-card" onclick="startModule('practica')">
+                    <div class="block-icon">⚡</div>
+                    <div class="block-title">Práctica</div>
+                    <div class="block-desc">Aplicación práctica de la planificación, control de carga, organización del entrenamiento.</div>
+                </div>
+            </div>
+        </div>
+
+        <div id="activityScreen" class="activity-screen">
+            <div class="tutor-sidebar">
+                <div class="fede-avatar-large" style="width: 100px; height: 100px; border-color: var(--ficde-naranja);" onclick="replayTutorMessage()">
+                    <img src="personaje.gif" alt="Fede">
+                </div>
+                <div style="flex:1;">
+                    <h3 style="color:var(--ficde-naranja); margin-bottom:5px;">Tutor Fede</h3>
+                    <div class="tutor-bubble" id="tutorMessage"></div>
+                </div>
+            </div>
+
+            <div class="activity-content" id="activityContainer"></div>
+        </div>
+    </div>
+
+    <script>
+        // ===== GESTIÓN DE AUDIO MP3 =====
+        const audioFiles = {
+            saludoInicial: document.getElementById('saludoInicial'),
+            mensaje1: document.getElementById('mensaje1Ejercicios'),
+            mensaje2: document.getElementById('mensaje2Ejercicios'),
+            mensaje3: document.getElementById('mensaje3Ejercicios'),
+            mensaje4: document.getElementById('mensaje4Ejercicios'),
+            correcto: document.getElementById('respuestaCorrecta'),
+            error1: document.getElementById('primerError'),
+            error2: document.getElementById('segundoError'),
+            lolograste: document.getElementById('loLograste')
+        };
+
+        function playAudio(audioKey) {
+            if (audioFiles[audioKey]) {
+                audioFiles[audioKey].currentTime = 0;
+                audioFiles[audioKey].play().catch(err => console.log('Error al reproducir audio:', err));
+            }
+        }
+
+        const bgMusic = document.getElementById('bgMusic');
+        const clickSoundEl = document.getElementById('clickSound');
+        const successSoundEl = document.getElementById('successSound');
+        const hoverSoundEl = document.getElementById('hoverSound');
+
+        let musicOn = false;
+        let audioUnlocked = false;
+
+        function unlockAudio() {
+            if (audioUnlocked) return;
+            Object.values(audioFiles).forEach(a => {
+                a.volume = 0;
+                const p = a.play();
+                if (p) p.then(() => { a.pause(); a.currentTime = 0; a.volume = 1; }).catch(()=>{});
+            });
+            audioUnlocked = true;
+        }
+
+        document.addEventListener('pointerdown', unlockAudio, { once: true });
+        document.addEventListener('keydown', unlockAudio, { once: true });
+
+        function toggleMusic() {
+            unlockAudio();
+            if (!musicOn) {
+                bgMusic.volume = 0.1;
+                bgMusic.play().catch(() => {});
+                document.getElementById('musicToggle').innerText = '🎵';
+            } else {
+                bgMusic.pause();
+                document.getElementById('musicToggle').innerText = '🔇';
+            }
+            musicOn = !musicOn;
+        }
+
+        function playSound(type) {
+            if (!audioUnlocked) return;
+            try {
+                if (type === 'click') { clickSoundEl.currentTime=0; clickSoundEl.volume=0.8; clickSoundEl.play().catch(()=>{}); }
+                if (type === 'success') { successSoundEl.currentTime=0; successSoundEl.volume=0.8; successSoundEl.play().catch(()=>{}); }
+                if (type === 'hover') { hoverSoundEl.currentTime=0; hoverSoundEl.volume=0.2; hoverSoundEl.play().catch(()=>{}); }
+            } catch (e) {}
+        }
+
+        function wireUiSounds() {
+            document.querySelectorAll('.block-card, .btn-action, .checklist-item, .traffic-row, .fede-avatar-large').forEach(el => {
+                if (el.dataset.sound === '1') return;
+                el.dataset.sound = '1';
+                el.addEventListener('mouseenter', () => playSound('hover'));
+                el.addEventListener('click', () => playSound('click'));
+            });
+        }
+
+        window.addEventListener('load', wireUiSounds);
+
+        // ===== NORMALIZACIÓN DE TEXTO =====
+        function normalizar(txt) {
+            return txt.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+        }
+
+        // ===== ACTIVIDADES =====
+        const modules = {
+            sintesis: [
+                {
+                    type: 'text',
+                    badge: 'Planificación del entrenamiento',
+                    title: 'Concepto de planificación',
+                    instruction: 'Define qué es la planificación del entrenamiento y explica para qué sirve en el proceso de preparación deportiva.',
+                    tutor: 'Piensa en cómo se ordena el entrenamiento para lograr un rendimiento progresivo.',
+                    explanation: 'La planificación es la organización sistemática del entrenamiento para alcanzar objetivos deportivos de forma progresiva y controlada.',
+                    validation: (raw) => {
+                        const v = normalizar(raw);
+                        const roots = ['planificacion', 'organizacion', 'sistemat', 'entrenamient', 'alcanz', 'objetiv', 'deportiv', 'form', 'progresiv', 'controlad'];
+                        return roots.filter(r => v.includes(r)).length >= 2;
+                    }
+                },
+                {
+                    type: 'text',
+                    badge: 'Objetivos del entrenamiento',
+                    title: 'Finalidad del proceso de entrenamiento',
+                    instruction: 'Describe cuál es el objetivo principal del entrenamiento deportivo y cómo se relaciona con el rendimiento.',
+                    tutor: 'Relaciona entrenamiento con mejora del rendimiento y adaptación del organismo.',
+                    explanation: 'El objetivo del entrenamiento es mejorar el rendimiento mediante adaptaciones físicas y funcionales logradas con cargas adecuadas.',
+                    validation: (raw) => {
+                        const v = normalizar(raw);
+                        const roots = ['objetiv', 'entrenamient', 'mejor', 'rendimient', 'mediant', 'adaptacion', 'fisic', 'funcional', 'lograd', 'carg', 'adecuad'];
+                        return roots.filter(r => v.includes(r)).length >= 2;
+                    }
+                },
+                {
+                    type: 'checklist',
+                    badge: 'Elementos de la planificación',
+                    title: 'Componentes del entrenamiento',
+                    instruction: 'Selecciona los elementos que forman parte de la planificación del entrenamiento.',
+                    items: [
+                        { text: 'Objetivos', correct: true },
+                        { text: 'Carga', correct: true },
+                        { text: 'Evaluación', correct: true },
+                        { text: 'Improvisación', correct: false },
+                        { text: 'Control', correct: true }
+                    ].sort(() => Math.random() - 0.5),
+                    tutor: 'La planificación siempre incluye organización, control y objetivos.',
+                    explanation: 'La planificación incluye objetivos, control, evaluación y manejo de la carga, no improvisación.'
+                },
+                {
+                    type: 'text',
+                    badge: 'Variables del entrenamiento',
+                    title: 'Factores que modifican la carga',
+                    instruction: 'Explica qué son las variables del entrenamiento y por qué son importantes para planificar.',
+                    tutor: 'Son los factores que permiten ajustar el esfuerzo.',
+                    explanation: 'Las variables del entrenamiento son volumen, intensidad y frecuencia, y permiten controlar la carga para lograr adaptación.',
+                    validation: (raw) => {
+                        const v = normalizar(raw);
+                        const roots = ['variabl', 'entrenamient', 'volumen', 'intensidad', 'frecuenci', 'permit', 'control', 'carg', 'logr', 'adaptacion'];
+                        return roots.filter(r => v.includes(r)).length >= 2;
+                    }
+                },
+                {
+                    type: 'blanks',
+                    anyOrder: false,
+                    badge: 'Carga de entrenamiento',
+                    title: 'Componentes de la carga',
+                    instruction: 'Completar la frase<br><br>La carga del entrenamiento se regula mediante el ______ y la ______. ',
+                    blanks: ['volumen', 'intensidad'],
+                    tutor: 'Son las dos variables principales del esfuerzo.',
+                    explanation: 'La carga se controla mediante el volumen y la intensidad del trabajo.'
+                },
+                {
+                    type: 'text',
+                    badge: 'Adaptación al entrenamiento',
+                    title: 'Respuesta del organismo',
+                    instruction: 'Explica qué significa adaptación en el entrenamiento deportivo.',
+                    tutor: 'El cuerpo cambia cuando recibe estímulos adecuados.',
+                    explanation: 'La adaptación es la respuesta del organismo al entrenamiento que permite mejorar el rendimiento.',
+                    validation: (raw) => {
+                        const v = normalizar(raw);
+                        const roots = ['adaptacion', 'respuest', 'organism', 'entrenamient', 'permit', 'mejor', 'rendimient'];
+                        return roots.filter(r => v.includes(r)).length >= 2;
+                    }
+                },
+                {
+                    type: 'checklist',
+                    badge: 'Principios del entrenamiento',
+                    title: 'Bases del proceso',
+                    instruction: 'Marca los principios del entrenamiento.',
+                    items: [
+                        { text: 'Progresión', correct: true },
+                        { text: 'Continuidad', correct: true },
+                        { text: 'Sobrecarga', correct: true },
+                        { text: 'Azar', correct: false },
+                        { text: 'Individualización', correct: true }
+                    ].sort(() => Math.random() - 0.5),
+                    tutor: 'El entrenamiento no depende del azar sino de principios científicos.',
+                    explanation: 'El entrenamiento se basa en progresión, continuidad, sobrecarga e individualización.'
+                },
+                {
+                    type: 'text',
+                    badge: 'Organización del entrenamiento',
+                    title: 'Orden del proceso',
+                    instruction: 'Explica por qué el entrenamiento debe organizarse en etapas.',
+                    tutor: 'El rendimiento mejora cuando el trabajo se ordena.',
+                    explanation: 'El entrenamiento se organiza en etapas para lograr progreso gradual y evitar sobrecargas.',
+                    validation: (raw) => {
+                        const v = normalizar(raw);
+                        const roots = ['entrenamient', 'organiz', 'etap', 'logr', 'progres', 'gradual', 'evit', 'sobrecarg'];
+                        return roots.filter(r => v.includes(r)).length >= 2;
+                    }
+                },
+                {
+                    type: 'traffic',
+                    badge: 'Conceptos de planificación',
+                    title: 'Identificación correcta',
+                    instruction: 'Marca afirmaciones correctas sobre planificación del entrenamiento',
+                    items: [
+                        { text: 'La planificación permite organizar el entrenamiento.', color: 'green' },
+                        { text: 'El entrenamiento debe hacerse sin objetivos.', color: 'red' },
+                        { text: 'La carga se controla con volumen e intensidad.', color: 'green' },
+                        { text: 'La planificación no influye en el rendimiento.', color: 'red' }
+                    ].sort(() => Math.random() - 0.5),
+                    tutor: 'La planificación ordena el entrenamiento y mejora el rendimiento.',
+                    explanation: 'Planificar permite controlar la carga y lograr adaptación progresiva.'
+                },
+                {
+                    type: 'text',
+                    badge: 'Importancia de planificar',
+                    title: 'Función del entrenador',
+                    instruction: 'Analiza por qué el entrenador debe planificar el entrenamiento antes de comenzar el trabajo.',
+                    tutor: 'Sin planificación no se puede controlar el progreso.',
+                    explanation: 'El entrenador planifica para controlar la carga, evitar errores y lograr objetivos deportivos.',
+                    validation: (raw) => {
+                        const v = normalizar(raw);
+                        const roots = ['entrenador', 'planific', 'control', 'carg', 'evit', 'error', 'logr', 'objetiv', 'deportiv'];
+                        return roots.filter(r => v.includes(r)).length >= 2;
+                    }
+                }
+            ],
+            analisis: [
+                {
+                    type: 'text',
+                    badge: 'Planificación incorrecta',
+                    title: 'Consecuencias de no planificar',
+                    instruction: 'Analiza una situación donde un entrenador cambia los ejercicios todos los días sin seguir un plan. Explica qué problemas pueden aparecer.',
+                    tutor: 'Sin orden no hay progreso ni adaptación.',
+                    explanation: 'Sin planificación no se controla la carga y el deportista puede no mejorar o lesionarse.',
+                    validation: (raw) => {
+                        const v = normalizar(raw);
+                        const roots = ['sin', 'planificacion', 'control', 'carg', 'deportist', 'pued', 'mejor', 'lesionars'];
+                        return roots.filter(r => v.includes(r)).length >= 2;
+                    }
+                },
+                {
+                    type: 'text',
+                    badge: 'Objetivos mal definidos',
+                    title: 'Problemas en el entrenamiento',
+                    instruction: 'Un deportista entrena sin objetivos claros. Explica por qué esto afecta el rendimiento.',
+                    tutor: 'Los objetivos guían el trabajo.',
+                    explanation: 'Sin objetivos no se puede organizar el entrenamiento ni medir el progreso.',
+                    validation: (raw) => {
+                        const v = normalizar(raw);
+                        const roots = ['sin', 'objetiv', 'pued', 'organiz', 'entrenamient', 'medir', 'progres'];
+                        return roots.filter(r => v.includes(r)).length >= 2;
+                    }
+                },
+                {
+                    type: 'checklist',
+                    badge: 'Errores en la planificación',
+                    title: 'Identificación de fallas',
+                    instruction: 'Selecciona los errores que pueden aparecer cuando no se planifica el entrenamiento.',
+                    items: [
+                        { text: 'Sobrecarga excesiva', correct: true },
+                        { text: 'Falta de control', correct: true },
+                        { text: 'Objetivos claros', correct: false },
+                        { text: 'Desorganización', correct: true },
+                        { text: 'Ausencia de evaluación', correct: true }
+                    ].sort(() => Math.random() - 0.5),
+                    tutor: 'Los errores aparecen cuando no hay organización.',
+                    explanation: 'Sin planificación aparecen desorden, sobrecarga y falta de control del rendimiento.'
+                },
+                {
+                    type: 'text',
+                    badge: 'Control de la carga',
+                    title: 'Importancia del equilibrio',
+                    instruction: 'Explica qué puede pasar si la intensidad del entrenamiento es demasiado alta durante mucho tiempo.',
+                    tutor: 'El exceso produce fatiga.',
+                    explanation: 'Una intensidad excesiva produce fatiga, lesiones y disminución del rendimiento.',
+                    validation: (raw) => {
+                        const v = normalizar(raw);
+                        const roots = ['intensidad', 'excesiv', 'produc', 'fatig', 'lesion', 'disminucion', 'rendimient'];
+                        return roots.filter(r => v.includes(r)).length >= 2;
+                    }
+                },
+                {
+                    type: 'blanks',
+                    badge: 'Adaptación al entrenamiento',
+                    title: 'Respuesta del organismo',
+                    instruction: 'Completar la frase<br><br>La adaptación ocurre cuando el organismo recibe un ______ adecuado y tiene tiempo de ______. ',
+                    blanks: ['estímulo', 'recuperación'],
+                    tutor: 'Sin recuperación no hay mejora.',
+                    explanation: 'La adaptación necesita estímulo correcto y tiempo de recuperación.'
+                },
+                {
+                    type: 'text',
+                    badge: 'Falta de continuidad',
+                    title: 'Problemas en el proceso',
+                    instruction: 'Un deportista entrena solo algunos días y luego deja de entrenar. Explica por qué no mejora.',
+                    tutor: 'El entrenamiento necesita repetición.',
+                    explanation: 'Sin continuidad el organismo no se adapta y no hay mejora del rendimiento.',
+                    validation: (raw) => {
+                        const v = normalizar(raw);
+                        const roots = ['sin', 'continuidad', 'organism', 'adapt', 'hay', 'mejor', 'rendimient'];
+                        return roots.filter(r => v.includes(r)).length >= 2;
+                    }
+                },
+                {
+                    type: 'checklist',
+                    badge: 'Principios del entrenamiento',
+                    title: 'Aplicación correcta',
+                    instruction: 'Selecciona los principios que deben respetarse en el entrenamiento.',
+                    items: [
+                        { text: 'Progresión', correct: true },
+                        { text: 'Individualización', correct: true },
+                        { text: 'Sobrecarga', correct: true },
+                        { text: 'Improvisación', correct: false },
+                        { text: 'Continuidad', correct: true }
+                    ].sort(() => Math.random() - 0.5),
+                    tutor: 'Los principios aseguran adaptación correcta.',
+                    explanation: 'El entrenamiento debe ser progresivo, continuo, individual y controlado.'
+                },
+                {
+                    type: 'text',
+                    badge: 'Planificación y rendimiento',
+                    title: 'Relación entre organización y resultado',
+                    instruction: 'Explica por qué la planificación mejora el rendimiento deportivo.',
+                    tutor: 'Ordenar el trabajo mejora los resultados.',
+                    explanation: 'La planificación permite controlar la carga y lograr mejoras progresivas.',
+                    validation: (raw) => {
+                        const v = normalizar(raw);
+                        const roots = ['planificacion', 'permit', 'control', 'carg', 'logr', 'mejor', 'progresiv'];
+                        return roots.filter(r => v.includes(r)).length >= 2;
+                    }
+                },
+                {
+                    type: 'traffic',
+                    badge: 'Análisis del entrenamiento',
+                    title: 'Verdadero o incorrecto',
+                    instruction: 'Marca afirmaciones correctas sobre planificación del entrenamiento',
+                    items: [
+                        { text: 'El entrenamiento debe organizarse.', color: 'green' },
+                        { text: 'La carga no necesita control.', color: 'red' },
+                        { text: 'La recuperación es parte del entrenamiento.', color: 'green' },
+                        { text: 'El rendimiento mejora sin planificación.', color: 'red' }
+                    ].sort(() => Math.random() - 0.5),
+                    tutor: 'El entrenamiento necesita control, carga y recuperación.',
+                    explanation: 'La planificación permite mejorar el rendimiento sin producir fatiga excesiva.'
+                },
+                {
+                    type: 'text',
+                    badge: 'Rol del entrenador',
+                    title: 'Responsabilidad en la planificación',
+                    instruction: 'Analiza por qué el entrenador debe controlar la carga del entrenamiento.',
+                    tutor: 'El control evita lesiones.',
+                    explanation: 'El entrenador controla la carga para mejorar el rendimiento y evitar fatiga.',
+                    validation: (raw) => {
+                        const v = normalizar(raw);
+                        const roots = ['entrenador', 'control', 'carg', 'mejor', 'rendimient', 'evit', 'fatig'];
+                        return roots.filter(r => v.includes(r)).length >= 2;
+                    }
+                }
+            ],
+            escenarios: [
+                {
+                    type: 'text',
+                    badge: 'Situación de entrenamiento',
+                    title: 'Falta de planificación',
+                    instruction: 'Un entrenador cambia el tipo de entrenamiento todos los días sin seguir un plan. Explica qué problema puede generar.',
+                    tutor: 'Sin organización no hay progreso.',
+                    explanation: 'La falta de planificación impide controlar la carga y afecta el rendimiento.',
+                    validation: (raw) => {
+                        const v = normalizar(raw);
+                        const roots = ['falt', 'planificacion', 'impid', 'control', 'carg', 'afect', 'rendimient'];
+                        return roots.filter(r => v.includes(r)).length >= 2;
+                    }
+                },
+                {
+                    type: 'traffic',
+                    badge: 'Conductas del entrenador',
+                    title: 'Acciones correctas e incorrectas',
+                    instruction: 'Marca conductas correctas en el entrenamiento',
+                    items: [
+                        { text: 'Organizar el entrenamiento antes de empezar.', color: 'green' },
+                        { text: 'Entrenar sin objetivos.', color: 'red' },
+                        { text: 'Controlar la carga.', color: 'green' },
+                        { text: 'Ignorar la recuperación.', color: 'red' }
+                    ].sort(() => Math.random() - 0.5),
+                    tutor: 'Planificar permite mejorar el rendimiento.',
+                    explanation: 'El entrenamiento debe organizarse y controlarse.'
+                },
+                {
+                    type: 'text',
+                    badge: 'Sobrecarga excesiva',
+                    title: 'Problemas por exceso de intensidad',
+                    instruction: 'Un deportista entrena muy fuerte todos los días. Explica qué puede ocurrir.',
+                    tutor: 'El exceso también perjudica.',
+                    explanation: 'La sobrecarga excesiva produce fatiga y disminución del rendimiento.',
+                    validation: (raw) => {
+                        const v = normalizar(raw);
+                        const roots = ['sobrecarg', 'excesiv', 'produc', 'fatig', 'disminucion', 'rendimient'];
+                        return roots.filter(r => v.includes(r)).length >= 2;
+                    }
+                },
+                {
+                    type: 'checklist',
+                    badge: 'Buen entrenamiento',
+                    title: 'Características correctas',
+                    instruction: 'Selecciona características de un entrenamiento correcto.',
+                    items: [
+                        { text: 'Planificación', correct: true },
+                        { text: 'Control', correct: true },
+                        { text: 'Objetivos', correct: true },
+                        { text: 'Improvisación', correct: false },
+                        { text: 'Evaluación', correct: true }
+                    ].sort(() => Math.random() - 0.5),
+                    tutor: 'Un entrenamiento correcto se organiza.',
+                    explanation: 'El entrenamiento debe planificarse y controlarse.'
+                },
+                {
+                    type: 'text',
+                    badge: 'Falta de continuidad',
+                    title: 'Problemas en el proceso',
+                    instruction: 'Un deportista entrena una semana y luego deja de entrenar. Explica por qué no mejora.',
+                    tutor: 'La adaptación necesita repetición.',
+                    explanation: 'Sin continuidad el organismo no se adapta.',
+                    validation: (raw) => {
+                        const v = normalizar(raw);
+                        const roots = ['sin', 'continuidad', 'organism', 'adapt'];
+                        return roots.filter(r => v.includes(r)).length >= 2;
+                    }
+                },
+                {
+                    type: 'traffic',
+                    badge: 'Adaptación al entrenamiento',
+                    title: 'Conductas correctas',
+                    instruction: 'Marca afirmaciones correctas',
+                    items: [
+                        { text: 'El entrenamiento debe ser progresivo.', color: 'green' },
+                        { text: 'La recuperación no es necesaria.', color: 'red' },
+                        { text: 'La carga debe controlarse.', color: 'green' },
+                        { text: 'Entrenar sin plan mejora el rendimiento.', color: 'red' }
+                    ].sort(() => Math.random() - 0.5),
+                    tutor: 'La adaptación necesita control.',
+                    explanation: 'El entrenamiento progresivo mejora el rendimiento.'
+                },
+                {
+                    type: 'text',
+                    badge: 'Objetivos del entrenamiento',
+                    title: 'Importancia de definir metas',
+                    instruction: 'Un equipo entrena sin saber qué quiere mejorar. Explica por qué es un problema.',
+                    tutor: 'Los objetivos guían el entrenamiento.',
+                    explanation: 'Sin objetivos no se puede organizar el trabajo.',
+                    validation: (raw) => {
+                        const v = normalizar(raw);
+                        const roots = ['sin', 'objetiv', 'pued', 'organiz', 'trabaj'];
+                        return roots.filter(r => v.includes(r)).length >= 2;
+                    }
+                },
+                {
+                    type: 'checklist',
+                    badge: 'Principios del entrenamiento',
+                    title: 'Bases correctas',
+                    instruction: 'Selecciona los principios del entrenamiento.',
+                    items: [
+                        { text: 'Progresión', correct: true },
+                        { text: 'Continuidad', correct: true },
+                        { text: 'Sobrecarga', correct: true },
+                        { text: 'Azar', correct: false },
+                        { text: 'Individualización', correct: true }
+                    ].sort(() => Math.random() - 0.5),
+                    tutor: 'Los principios permiten adaptación.',
+                    explanation: 'El entrenamiento se basa en principios científicos.'
+                },
+                {
+                    type: 'text',
+                    badge: 'Rol del entrenador',
+                    title: 'Responsabilidad profesional',
+                    instruction: 'Explica por qué el entrenador debe controlar la carga del entrenamiento.',
+                    tutor: 'El control evita lesiones.',
+                    explanation: 'El entrenador controla la carga para mejorar el rendimiento y evitar fatiga.',
+                    validation: (raw) => {
+                        const v = normalizar(raw);
+                        const roots = ['entrenador', 'control', 'carg', 'mejor', 'rendimient', 'evit', 'fatig'];
+                        return roots.filter(r => v.includes(r)).length >= 2;
+                    }
+                },
+                {
+                    type: 'traffic',
+                    badge: 'Evaluación del entrenamiento',
+                    title: 'Verdadero o incorrecto',
+                    instruction: 'Marca afirmaciones correctas',
+                    items: [
+                        { text: 'La planificación mejora el rendimiento.', color: 'green' },
+                        { text: 'Entrenar sin control es correcto.', color: 'red' },
+                        { text: 'La recuperación es parte del entrenamiento.', color: 'green' },
+                        { text: 'La adaptación ocurre sin esfuerzo.', color: 'red' }
+                    ].sort(() => Math.random() - 0.5),
+                    tutor: 'Planificar permite mejorar.',
+                    explanation: 'El entrenamiento organizado produce adaptación.'
+                }
+            ],
+            practica: [
+                {
+                    type: 'checklist',
+                    badge: 'Planificación correcta',
+                    title: 'Pasos del entrenamiento',
+                    instruction: 'Selecciona pasos necesarios para planificar el entrenamiento.',
+                    items: [
+                        { text: 'Definir objetivos', correct: true },
+                        { text: 'Controlar carga', correct: true },
+                        { text: 'Evaluar', correct: true },
+                        { text: 'Improvisar', correct: false },
+                        { text: 'Organizar', correct: true }
+                    ].sort(() => Math.random() - 0.5),
+                    tutor: 'Planificar implica organizar.',
+                    explanation: 'La planificación incluye objetivos, control y evaluación.'
+                },
+                {
+                    type: 'text',
+                    badge: 'Organización del trabajo',
+                    title: 'Importancia del orden',
+                    instruction: 'Explica por qué el entrenamiento debe seguir un orden.',
+                    tutor: 'El orden permite progresar.',
+                    explanation: 'El orden permite controlar la carga y mejorar el rendimiento.',
+                    validation: (raw) => {
+                        const v = normalizar(raw);
+                        const roots = ['orden', 'permit', 'control', 'carg', 'mejor', 'rendimient'];
+                        return roots.filter(r => v.includes(r)).length >= 2;
+                    }
+                },
+                {
+                    type: 'blanks',
+                    anyOrder: true,
+                    badge: 'Variables del entrenamiento',
+                    title: 'Control de la carga',
+                    instruction: 'Completar la frase<br><br>La carga se regula con ______ y ______.',
+                    blanks: ['volumen', 'intensidad'],
+                    tutor: 'Son las variables principales.',
+                    explanation: 'La carga se controla con volumen e intensidad.'
+                },
+                {
+                    type: 'traffic',
+                    badge: 'Buen entrenamiento',
+                    title: 'Conductas correctas',
+                    instruction: 'Marca afirmaciones correctas',
+                    items: [
+                        { text: 'Planificar antes de entrenar.', color: 'green' },
+                        { text: 'Entrenar sin objetivos.', color: 'red' },
+                        { text: 'Controlar la intensidad.', color: 'green' },
+                        { text: 'Ignorar la recuperación.', color: 'red' }
+                    ].sort(() => Math.random() - 0.5),
+                    tutor: 'El control mejora el rendimiento.',
+                    explanation: 'El entrenamiento debe ser organizado.'
+                },
+                {
+                    type: 'text',
+                    badge: 'Adaptación',
+                    title: 'Respuesta al estímulo',
+                    instruction: 'Explica qué ocurre cuando el entrenamiento es adecuado.',
+                    tutor: 'El cuerpo se adapta.',
+                    explanation: 'El organismo se adapta y mejora el rendimiento.',
+                    validation: (raw) => {
+                        const v = normalizar(raw);
+                        const roots = ['organism', 'adapt', 'mejor', 'rendimient'];
+                        return roots.filter(r => v.includes(r)).length >= 2;
+                    }
+                },
+                {
+                    type: 'checklist',
+                    badge: 'Principios del entrenamiento',
+                    title: 'Aplicación práctica',
+                    instruction: 'Selecciona principios correctos.',
+                    items: [
+                        { text: 'Progresión', correct: true },
+                        { text: 'Continuidad', correct: true },
+                        { text: 'Sobrecarga', correct: true },
+                        { text: 'Azar', correct: false },
+                        { text: 'Control', correct: true }
+                    ].sort(() => Math.random() - 0.5),
+                    tutor: 'Los principios guían el entrenamiento.',
+                    explanation: 'Los principios permiten adaptación correcta.'
+                },
+                {
+                    type: 'text',
+                    badge: 'Control del entrenador',
+                    title: 'Función profesional',
+                    instruction: 'Explica por qué el entrenador debe evaluar el entrenamiento.',
+                    tutor: 'Evaluar permite corregir.',
+                    explanation: 'La evaluación permite mejorar el entrenamiento.',
+                    validation: (raw) => {
+                        const v = normalizar(raw);
+                        const roots = ['evaluacion', 'permit', 'mejor', 'entrenamient'];
+                        return roots.filter(r => v.includes(r)).length >= 2;
+                    }
+                },
+                {
+                    type: 'traffic',
+                    badge: 'Planificación',
+                    title: 'Verdadero o falso',
+                    instruction: 'Marca afirmaciones correctas',
+                    items: [
+                        { text: 'La planificación organiza el trabajo.', color: 'green' },
+                        { text: 'El entrenamiento no necesita control.', color: 'red' },
+                        { text: 'La carga debe regularse.', color: 'green' },
+                        { text: 'Entrenar al azar mejora el rendimiento.', color: 'red' }
+                    ].sort(() => Math.random() - 0.5),
+                    tutor: 'Planificar permite progresar.',
+                    explanation: 'El entrenamiento controlado mejora el rendimiento.'
+                },
+                {
+                    type: 'text',
+                    badge: 'Rendimiento deportivo',
+                    title: 'Relación con la planificación',
+                    instruction: 'Explica cómo la planificación influye en el rendimiento.',
+                    tutor: 'Ordenar mejora.',
+                    explanation: 'La planificación permite mejorar de forma progresiva.',
+                    validation: (raw) => {
+                        const v = normalizar(raw);
+                        const roots = ['planificacion', 'permit', 'mejor', 'form', 'progresiv'];
+                        return roots.filter(r => v.includes(r)).length >= 2;
+                    }
+                },
+                {
+                    type: 'checklist',
+                    badge: 'Entrenamiento correcto',
+                    title: 'Características',
+                    instruction: 'Selecciona características del entrenamiento correcto.',
+                    items: [
+                        { text: 'Planificado', correct: true },
+                        { text: 'Controlado', correct: true },
+                        { text: 'Progresivo', correct: true },
+                        { text: 'Desordenado', correct: false },
+                        { text: 'Evaluado', correct: true }
+                    ].sort(() => Math.random() - 0.5),
+                    tutor: 'El entrenamiento debe ser organizado.',
+                    explanation: 'El entrenamiento correcto es planificado y controlado.'
+                }
+            ]
+        };
+
+        let currentModule = '';
+        let currentIndex = 0;
+        let attemptCount = 0;
+        let lastAudioModule = null;
+
+        // ===== MAPEO DE MÓDULOS A AUDIOS =====
+        const moduloAudioMap = {
+            'sintesis': 'mensaje1',
+            'analisis': 'mensaje2',
+            'escenarios': 'mensaje3',
+            'practica': 'mensaje4'
+        };
+
+        function startModule(id) {
+            playSound('click');
+            currentModule = id;
+            currentIndex = 0;
+            attemptCount = 0;
+            lastAudioModule = id;
+
+            // Reproducir el audio del módulo correspondiente
+            const audioKey = moduloAudioMap[id];
+            if (audioKey) {
+                playAudio(audioKey);
+            }
+
+            document.getElementById('selectionScreen').style.display = 'none';
+            document.getElementById('activityScreen').classList.add('active');
+
+            setTimeout(loadActivity, 300);
+        }
+
+        function loadActivity() {
+            attemptCount = 0;
+
+            if (currentIndex >= modules[currentModule].length) {
+                // Reproducir "lolograste.mp3" al terminar TODAS las preguntas
+                playAudio('lolograste');
+                playSound('success');
+                alert('¡Excelente! Completaste este bloque.');
+                setTimeout(() => {
+                    location.reload();
+                }, 2000);
+                return;
+            }
+
+            const data = modules[currentModule][currentIndex];
+            const container = document.getElementById('activityContainer');
+
+            const msg = `Pregunta ${currentIndex + 1} de ${modules[currentModule].length}: ${data.tutor}`;
+            document.getElementById('tutorMessage').innerText = msg;
+
+            let html = `<span class="act-badge">${data.badge}</span>
+                        <h2 class="act-title">${data.title}</h2>
+                        <p class="act-instruction">${data.instruction}</p>`;
+
+            if (data.type === 'text') {
+                html += `<textarea id="txtInput" class="student-input" placeholder="Escribe tu respuesta con tus palabras..."></textarea>`;
+            } else if (data.type === 'blanks') {
+                html += `<div style="font-size:1.2rem; line-height:2.5;">`;
+                data.blanks.forEach((b, i) => {
+                    html += `${i + 1}. <input type="text" class="fill-input" data-ans="${b}"> <br>`;
+                });
+                html += `</div>`;
+            } else if (data.type === 'traffic') {
+                data.items.forEach((item, i) => {
+                    html += `<div class="traffic-row" id="row-${i}">
+                                <span>${item.text}</span>
+                                <div style="display:flex; gap:10px;">
+                                    <div class="traffic-btn bg-green" onclick="selTraffic(${i}, 'green')"></div>
+                                    <div class="traffic-btn bg-yellow" onclick="selTraffic(${i}, 'yellow')"></div>
+                                    <div class="traffic-btn bg-red" onclick="selTraffic(${i}, 'red')"></div>
+                                </div>
+                            </div>`;
+                });
+            } else if (data.type === 'checklist') {
+                data.items.forEach((item) => {
+                    html += `<div class="checklist-item" onclick="toggleCheck(this)" data-correct="${item.correct}">
+                                <div class="check-box"></div>
+                                <span>${item.text}</span>
+                            </div>`;
+                });
+            }
+
+            html += `<div id="feedback" class="feedback-area"></div>
+                     <button id="btnCheck" class="btn-action" onclick="validate()">Verificar respuesta</button>
+                     <button class="btn-action btn-back" onclick="location.reload()">Salir al menú</button>`;
+
+            container.innerHTML = html;
+            wireUiSounds();
+        }
+
+        let trafficAns = {};
+
+        function selTraffic(idx, color) {
+            trafficAns[idx] = color;
+            const row = document.getElementById(`row-${idx}`);
+            row.querySelectorAll('.traffic-btn').forEach(b => b.classList.remove('active'));
+            row.querySelector(`.bg-${color}`).classList.add('active');
+            playSound('click');
+        }
+
+        function toggleCheck(el) {
+            el.classList.toggle('selected');
+            el.querySelector('.check-box').innerText = el.classList.contains('selected') ? '✓' : '';
+
+            if (el.classList.contains('selected')) {
+                el.style.borderColor = 'var(--ficde-naranja)';
+                el.querySelector('.check-box').style.background = 'var(--ficde-naranja)';
+                el.querySelector('.check-box').style.borderColor = 'var(--ficde-naranja)';
+                el.querySelector('.check-box').style.color = 'white';
+            } else {
+                el.style.borderColor = 'transparent';
+                el.querySelector('.check-box').style.background = 'transparent';
+                el.querySelector('.check-box').style.borderColor = '#ccc';
+            }
+
+            playSound('click');
+        }
+
+        function validate() {
+            const data = modules[currentModule][currentIndex];
+            const feedback = document.getElementById('feedback');
+            let isCorrect = false;
+
+            if (data.type === 'text') {
+                const val = document.getElementById('txtInput').value;
+                isCorrect = data.validation(val);
+            } else if (data.type === 'blanks') {
+                const inputs = document.querySelectorAll('.fill-input');
+                let hits = 0;
+                if (data.anyOrder) {
+                    const remainingAnswers = data.blanks.map(b => normalizar(b.trim()));
+                    inputs.forEach(inp => {
+                        const v = normalizar(inp.value.trim());
+                        if (v.length === 0) return;
+                        const idx = remainingAnswers.findIndex(ans =>
+                            ans === v || (v.length > 1 && ans.startsWith(v.slice(0, Math.max(2, Math.min(v.length, ans.length)))))
+                        );
+                        if (idx !== -1) { hits++; remainingAnswers.splice(idx, 1); }
+                    });
+                } else {
+                    inputs.forEach(inp => {
+                        const v = normalizar(inp.value.trim());
+                        const ans = normalizar(inp.dataset.ans.trim());
+                        if (v.length > 0 && (ans === v || (v.length > 1 && ans.startsWith(v.slice(0, Math.max(2, Math.min(v.length, ans.length))))))) {
+                            hits++;
+                        }
+                    });
+                }
+                isCorrect = (hits === data.blanks.length);
+            } else if (data.type === 'traffic') {
+                let hits = 0;
+                data.items.forEach((item, i) => { if (trafficAns[i] === item.color) hits++; });
+                isCorrect = (hits === data.items.length);
+            } else if (data.type === 'checklist') {
+                let correct = true;
+                document.querySelectorAll('.checklist-item').forEach(item => {
+                    const sel = item.classList.contains('selected');
+                    const should = item.dataset.correct === 'true';
+                    if (sel !== should) correct = false;
+                });
+                isCorrect = correct;
+            }
+
+            feedback.style.display = 'block';
+
+            if (isCorrect) {
+                playAudio('correcto');
+                playSound('success');
+                feedback.className = 'feedback-area feedback-success';
+                feedback.innerHTML = `<strong>¡Muy bien!</strong><br>${data.explanation}`;
+                document.getElementById('btnCheck').innerText = 'Siguiente pregunta →';
+                document.getElementById('btnCheck').onclick = () => { currentIndex++; loadActivity(); };
+            } else {
+                attemptCount++;
+
+                if (attemptCount < 2) {
+                    playAudio('error1');
+                    feedback.className = 'feedback-area feedback-retry';
+                    feedback.innerHTML = `<strong>Buen intento.</strong> Revisá tu respuesta. Pista: ${data.tutor}`;
+                } else {
+                    playAudio('error2');
+                    feedback.className = 'feedback-area feedback-fail';
+                    feedback.innerHTML = `<strong>No pasa nada, aprendamos juntos:</strong><br>${data.explanation}`;
+                    document.getElementById('btnCheck').innerText = 'Entendido, continuar →';
+                    document.getElementById('btnCheck').onclick = () => { currentIndex++; loadActivity(); };
+                }
+            }
+        }
+
+        function replayTutorMessage() {
+            // Replay del último audio de módulo reproducido
+            if (lastAudioModule) {
+                const audioKey = moduloAudioMap[lastAudioModule];
+                if (audioKey) {
+                    playAudio(audioKey);
+                }
+            }
+        }
+    </script>
+</body>
+</html>
